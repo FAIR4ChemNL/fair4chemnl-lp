@@ -6,6 +6,9 @@
   <title>{{ title }}</title>
   <link rel="stylesheet" href="{{ prefix }}static/learning_path.css">
   {% if name != "template" %}<link rel="alternate" type="application/ld+json" href="{{ prefix }}{{ name }}.jsonld">{% endif %}
+  {% if jsonld %}<script type="application/ld+json">
+{{ jsonld | indent(4, first=true) | safe }}
+  </script>{% endif %}
 </head>
 <body>
   <header class="lp-header">

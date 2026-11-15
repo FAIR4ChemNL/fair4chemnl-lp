@@ -69,6 +69,7 @@ def path_page(name):
         name=name,
         prefix="/",
         data_url=f"/data/{name}.json",
+        jsonld=embedded_jsonld(name),
     )
 
 
@@ -86,7 +87,15 @@ def render_box(name, box_id, prefix):
     if box is None:
         abort(404)
     resources = [{**r, "material": material(r["url"])} for r in box.get("resources", [])]
-    return render_template("box.html", box=box, resources=resources, name=name, path_title=path["title"], prefix=prefix)
+    return render_template(
+        "box.html",
+        box=box,
+        resources=resources,
+        name=name,
+        path_title=path["title"],
+        prefix=prefix,
+        jsonld=embedded_jsonld(name, box_id),
+    )
 
 
 @app.route("/<name>/<box_id>.html")
@@ -94,6 +103,20 @@ def box_page(name, box_id):
     if name not in available_paths(include_template=True):
         abort(404)
     return render_box(name, box_id, "/")
+
+
+def embedded_jsonld(name, box_id=None):
+    """JSON-LD of the learning path (or of one of its boxes) as text for a <script> in the HTML head.
+
+    None for the template, which is only the slide layout and not a learning path.
+    """
+    from linked_data import module_jsonld, path_jsonld  # imported here: linked_data itself imports this module
+
+    if name == "template":
+        return None
+    doc = module_jsonld(name, box_id) if box_id else path_jsonld(name)
+    # "</" would end the <script> element early; "<\\/" is the same JSON string.
+    return json.dumps(doc, indent=2, ensure_ascii=False).replace("</", "<\\/")
 
 
 def jsonld_response(doc):

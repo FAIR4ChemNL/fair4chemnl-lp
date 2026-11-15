@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from linked_data import module_jsonld, path_jsonld, sitemap
-from app import ROOT, about_html, app, available_paths, citation, load_path, render_box
+from app import ROOT, about_html, app, available_paths, citation, embedded_jsonld, load_path, render_box
 
 OUT = ROOT / "site"
 
@@ -30,7 +30,12 @@ def main(names):
             json.dumps(load_path(name), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         html = env.get_template("path.html").render(
-            title=paths[name], citation=citation(name), name=name, prefix="", data_url=f"data/{name}.json"
+            title=paths[name],
+            citation=citation(name),
+            name=name,
+            prefix="",
+            data_url=f"data/{name}.json",
+            jsonld=embedded_jsonld(name),
         )
         (OUT / f"{name}.html").write_text(html, encoding="utf-8")
         print("wrote", OUT / f"{name}.html")
